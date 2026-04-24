@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sky Journey - Clear Day Version</title>
+    <style>
+        /* 1. 舞台設定：昼の空（sora.jpg） */
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            background-image: url('sora.jpg'); 
+            background-size: cover;
+            background-position: center;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            /* 文字色：半透明のグレー */
+            color: rgba(40, 40, 40, 0.6);
+        }
+
+        /* 2. 主役：透過PNGの気球（balloon2.png） */
+        #balloon-container {
+            position: absolute;
+            top: 25%;
+            left: 15%;
+            width: 320px;
+            z-index: 10;
+            animation: floatBalloon 8s ease-in-out infinite;
+            
+            /* 背景が透明なので、特殊な合成は不要。そのまま表示 */
+            mix-blend-mode: normal; 
+        }
+
+        #balloon-container img {
+            width: 100%;
+            height: auto;
+            /* 空に浮かんでいる実感を出すための、ごく薄い影 */
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.1));
+        }
+
+        @keyframes floatBalloon {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-10px) rotate(-1deg); }
+            50% { transform: translateY(0) rotate(0deg); }
+            75% { transform: translateY(10px) rotate(1deg); }
+        }
+
+        /* 3. 表示と入力の統合エリア（右下） */
+        #ui-stack {
+            position: absolute;
+            bottom: 8%;
+            right: 10%;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            z-index: 20;
+        }
+
+        /* 入力UI：空に馴染む薄いグレーベース */
+        #input-area {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 35px;
+            background: rgba(255, 255, 255, 0.3);
+            padding: 10px 18px;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+        #input-weight {
+            width: 60px;
+            border: none;
+            background: none;
+            color: rgba(40, 40, 40, 0.9);
+            font-size: 1.2rem;
+            text-align: right;
+            border-bottom: 1px solid rgba(40, 40, 40, 0.2);
+            outline: none;
+        }
+        #submit-btn {
+            background: rgba(40, 40, 40, 0.5);
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* 体重表示：半透明のグレー */
+        #weight-display-area {
+            text-align: right;
+            pointer-events: none;
+            /* 明るい背景でも視認性を保つための薄い白背景 */
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.8);
+        }
+
+        #label-today {
+            font-size: 1.1rem;
+            opacity: 0.7;
+            letter-spacing: 0.15em;
+            margin-bottom: 2px;
+        }
+
+        #main-weight {
+            font-size: 6.5rem;
+            font-weight: bold;
+            opacity: 0.9;
+            line-height: 0.9;
+        }
+        #unit { font-size: 2.2rem; margin-left: 10px; }
+
+        #prev-weight {
+            font-size: 1.6rem;
+            opacity: 0.6;
+            margin-top: 10px;
+            visibility: hidden;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="balloon-container">
+        <img src="balloon2.png" alt="Balloon">
+    </div>
+
+    <div id="ui-stack">
+        <div id="input-area">
+            <input type="number" id="input-weight" placeholder="00.0" step="0.1">
+            <span style="font-size: 1rem;">kg</span>
+            <button id="submit-btn">OK</button>
+        </div>
+
+        <div id="weight-display-area">
+            <div id="label-today">今日の体重</div>
+            <div id="main-weight">
+                <span id="display-value">00.0</span><span id="unit">kg</span>
+            </div>
+            <div id="prev-weight">
+                (前回: <span id="prev-value">--.-</span>kg)
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const inputWeight = document.getElementById('input-weight');
+        const submitBtn = document.getElementById('submit-btn');
+        const displayValue = document.getElementById('display-value');
+        const prevWeightArea = document.getElementById('prev-weight');
+        const prevValue = document.getElementById('prev-value');
+
+        let previousWeightValue = null;
+
+        submitBtn.addEventListener('click', () => {
+            const inputValue = inputWeight.value;
+            if (inputValue) {
+                if (previousWeightValue !== null) {
+                    prevValue.textContent = previousWeightValue;
+                    prevWeightArea.style.visibility = 'visible';
+                }
+                displayValue.textContent = inputValue;
+                previousWeightValue = inputValue;
+                inputWeight.value = '';
+            }
+        });
+    </script>
+
+</body>
+</html>
